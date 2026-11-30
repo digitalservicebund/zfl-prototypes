@@ -23,7 +23,9 @@ Don't load anything from other servers (Google Fonts, CDN scripts like Tailwind,
 
 Use system fonts or font files in your folder, and keep CSS and JS in your page or folder.
 
-After every push, a [workflow](.github/workflows/scan-external-resources.yml) checks the changed files and notifies the team in Slack if it finds external resources. It never blocks your deployment, so your prototype goes live either way.
+**Building with Claude?** The [`zfl-prototypes` skill](.claude/skills/zfl-prototypes/SKILL.md) tells Claude these rules. Claude Code uses it automatically in this repo. For claude.ai, ask the dev team to add it as a skill for you, or paste its rules into your chat or project instructions.
+
+After every push, a [workflow](.github/workflows/scan-external-resources.yml) checks the changed files and notifies the team in Slack if it finds external resources.
 
 To check locally (Python 3 only, no install needed):
 
