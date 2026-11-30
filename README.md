@@ -13,3 +13,30 @@ Space for ZfL prototypes that get deployed via GitHub Pages.
 An `index.html` is served at its folder's URL, so you can leave it out of the link. Any other file needs its full name, e.g. `.../my-prototype/variant-b.html`.
 
 > ⚠️ Everything pushed here is publicly accessible. Don't include real user data or secrets.
+
+## Keep prototypes self-contained
+
+Don't load anything from other servers (Google Fonts, CDN scripts like Tailwind, embeds):
+
+- **Security:** external scripts have full control over your page. If their server gets hacked, so does your prototype.
+- **Privacy:** every external file, even a font, sends visitors' IP addresses to a third party (GDPR).
+
+Use system fonts or font files in your folder, and keep CSS and JS in your page or folder.
+
+After every push, a [workflow](.github/workflows/scan-external-resources.yml) checks the changed files and notifies the team in Slack if it finds external resources. It never blocks your deployment, so your prototype goes live either way.
+
+To check locally (Python 3 only, no install needed):
+
+```sh
+python3 .github/scripts/scan_external.py my-prototype/
+```
+
+## For developers
+
+The scanner (`.github/scripts/scan_external.py`) and the Slack message template (`.github/scripts/slack_payload.jq`) have tests that run in CI on every change to `.github/scripts/`. To run them locally from the repo root:
+
+```sh
+python3 -m unittest discover -s .github/scripts -v
+```
+
+The Slack payload tests need [`jq`](https://jqlang.org/) (`brew install jq`) and are skipped without it.
