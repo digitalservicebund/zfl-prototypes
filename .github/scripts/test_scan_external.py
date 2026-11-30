@@ -447,6 +447,10 @@ class TestSlackPayload(unittest.TestCase):
         self.assertIn("🟠 Font `fonts.googleapis.com`", files[1])
         self.assertIn("<B/my%20dir/x.html#L8|line 8>", files[1])
         self.assertEqual(p["blocks"][-1]["type"], "context")
+        self.assertEqual(
+            p["blocks"][-1]["elements"][0]["text"],
+            'Fix with Claude Code: `/fix-external-resources "my dir" b.html` · <R|Workflow run>',
+        )
 
     def test_respects_slack_limits(self):
         many = [

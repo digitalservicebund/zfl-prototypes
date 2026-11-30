@@ -15,6 +15,8 @@ def max_lines: 10;
 .findings as $f
 | ($f | group_by(.file)) as $files
 | "Prototype scan found \($f | length) external resource(s) in \($files | length) file(s)" as $summary
+# Folders of the affected files (a file in the repo root is passed as-is).
+| ($f | map(.file | sub("/[^/]*$"; "") | if test(" ") then "\"\(.)\"" else . end) | unique | join(" ")) as $dirs
 | {
     channel: $channel,
     text: $summary,
@@ -50,7 +52,7 @@ def max_lines: 10;
         type: "context",
         elements: [{
           type: "mrkdwn",
-          text: "<\($run_url)|Workflow run> · Check locally: `python3 .github/scripts/scan_external.py <path>`"
+          text: "Fix with Claude Code: `/fix-external-resources \($dirs | esc)` · <\($run_url)|Workflow run>"
         }]
       }]
     ),
