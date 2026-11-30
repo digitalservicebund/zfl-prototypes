@@ -1,0 +1,80 @@
+name: Scan for external resources
+
+# Reports prototypes that load fonts, scripts etc. from third-party servers.
+# Notify-only: this never blocks the GitHub Pages deployment.
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", "**.htm", "**.css", "**.js", "**.mjs"]
+  workflow_dispatch: # manual run scans the whole repo
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # needed to diff against the commit before the push
+          persist-credentials: false
+
+      - name: Collect files to scan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Only scan what this push changed, so existing findings aren't reported
+          # again on every push. Fall back to everything for manual runs, new
+          # branches (BEFORE is all zeros) and force-pushes (BEFORE is gone).
+          if [ "$EVENT" = "push" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            echo "Scanning files changed since ${BEFORE:0:7}"
+            git diff -z --name-only --diff-filter=ACMR "$BEFORE" "$GITHUB_SHA" > "$RUNNER_TEMP/files.lst"
+          else
+            echo "Scanning all files"
+            git ls-files -z > "$RUNNER_TEMP/files.lst"
+          fi
+
+      - name: Scan
+        id: scan
+        run: |
+          # The scanner exits 1 when it finds something; only >1 is a real error.
+          scan() {
+            python3 .github/scripts/scan_external.py --files-from "$RUNNER_TEMP/files.lst" "$@" || [ $? -eq 1 ]
+          }
+          scan --format json > "$RUNNER_TEMP/findings.json"
+          scan --format github # warning annotations, shown on the commit and run summary
+          echo "count=$(jq '.findings | length' "$RUNNER_TEMP/findings.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Build Slack message
+        if: steps.scan.outputs.count != '0'
+        env:
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          jq -f .github/scripts/slack_payload.jq \
+            --arg channel "$SLACK_CHANNEL_ID" \
+            --arg actor "$ACTOR" \
+            --arg sha "$GITHUB_SHA" \
+            --arg commit_url "$SERVER/$REPO/commit/$GITHUB_SHA" \
+            --arg run_url "$SERVER/$REPO/actions/runs/$RUN_ID" \
+            --arg pages_base "https://${OWNER,,}.github.io/${REPO#*/}/" \
+            --arg blob_base "$SERVER/$REPO/blob/$GITHUB_SHA" \
+            "$RUNNER_TEMP/findings.json" > "$RUNNER_TEMP/slack_payload.json"
+          jq . "$RUNNER_TEMP/slack_payload.json"
+
+      - name: Post to Slack
+        if: steps.scan.outputs.count != '0'
+        # third-party action, pinned to commit SHA
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload-file-path: ${{ runner.temp }}/slack_payload.json
