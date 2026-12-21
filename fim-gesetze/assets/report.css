@@ -1,0 +1,68 @@
+/* Shared styles for the law/service reports, on top of KERN UX */
+body { font-family: 'Fira Sans', sans-serif; color: var(--kern-color-layout-text-default); margin: 0; }
+main { padding-block: var(--kern-metric-space-x-large, 32px) var(--kern-metric-space-xx-large, 48px); max-width: 1100px !important; }
+.stack > * + * { margin-top: var(--kern-metric-space-large, 24px); }
+.muted { color: var(--kern-color-layout-text-muted); }
+[hidden] { display: none !important; }
+
+/* Navigation bar */
+.site-nav { background: var(--kern-color-layout-background-default); border-bottom: 1px solid var(--kern-color-layout-border); }
+.site-nav__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; max-width: 1100px !important; }
+.site-nav__brand { font-weight: 600; padding: 14px 0; margin-right: auto; }
+.site-nav ul { display: flex; flex-wrap: wrap; gap: 4px 24px; list-style: none; margin: 0; padding: 0; }
+.site-nav a { display: block; padding: 14px 0 11px; border-bottom: 3px solid transparent; font-weight: 500; }
+.site-nav a[aria-current="page"] { border-bottom-color: currentColor; text-decoration: none; }
+
+/* Meta information */
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.meta dt { font-weight: 600; }
+.meta dd { margin: 0; }
+
+/* Venn diagram */
+.venn { margin: 0; }
+.venn svg { display: block; width: 100%; max-width: 640px; height: auto; }
+.venn text { font-family: 'Fira Sans', sans-serif; fill: var(--kern-color-layout-text-default, #171A2B); }
+.venn .venn__set { font-size: 16px; font-weight: 600; }
+.venn .venn__value { font-size: 28px; font-weight: 600; }
+.venn .venn__label { font-size: 14px; fill: var(--kern-color-layout-text-muted, #545866); }
+.venn .venn__region { cursor: default; }
+.venn figcaption { max-width: 640px; }
+
+/* Search controls */
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;
+            position: sticky; top: 0; z-index: 2; padding: 12px 0;
+            background: var(--kern-color-layout-background-default); border-bottom: 1px solid var(--kern-color-layout-border); }
+.controls .kern-form-input { flex: 1 1 320px; margin: 0; }
+.controls .kern-form-input__input { width: 100%; max-width: none; }
+.empty-hint { padding: 16px; }
+
+/* Law list */
+.law-list { list-style: none; margin: 0; padding: 0; }
+.law-list > li { padding: 20px 0; border-bottom: 1px solid var(--kern-color-layout-border); }
+.law-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px 0; }
+.law-title { font-weight: 600; margin: 0; }
+.law-abbr { color: var(--kern-color-layout-text-muted); }
+.badges { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.gii-link { font-size: 0.875rem; }
+.variants { font-size: 0.8125rem; }
+.variants a + a::before { content: " · "; color: var(--kern-color-layout-text-muted); }
+
+/* Tree */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul { margin-left: 10px; padding-left: 18px; border-left: 2px solid var(--kern-color-layout-border); }
+.tree li { position: relative; padding: 3px 0; }
+.tree ul > li::before { content: ""; position: absolute; left: -18px; top: 15px; width: 12px;
+                        border-top: 2px solid var(--kern-color-layout-border); }
+.tree-group { font-weight: 600; display: block; margin-top: 6px; }
+.tree-service { font-weight: 500; }
+.tree-article { color: var(--kern-color-feedback-info, #006B8C); font-weight: 500; }
+.tree-process { font-size: 0.9375rem; }
+.tree-process .kern-badge { vertical-align: middle; }
+.tree-key { font-size: 0.8125rem; color: var(--kern-color-layout-text-muted); font-variant-numeric: tabular-nums; }
+
+/* Unmatched list */
+.unmatched-list { list-style: none; margin: 0; padding: 0; }
+.unmatched-list > li { padding: 10px 0; border-bottom: 1px solid var(--kern-color-layout-border); }
+.unmatched-list ul { margin: 4px 0 0 0; padding-left: 20px; }
+
+footer { margin-top: var(--kern-metric-space-xx-large, 48px); padding-top: 16px; border-top: 1px solid var(--kern-color-layout-border); font-size: 0.875rem; }
