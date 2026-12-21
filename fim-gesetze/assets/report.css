@@ -66,3 +66,5 @@ main { padding-block: var(--kern-metric-space-x-large, 32px) var(--kern-metric-s
 .unmatched-list ul { margin: 4px 0 0 0; padding-left: 20px; }
 
 footer { margin-top: var(--kern-metric-space-xx-large, 48px); padding-top: 16px; border-top: 1px solid var(--kern-color-layout-border); font-size: 0.875rem; }
+.tree-prefix { font-weight: 500; }
+.tree-ellipsis { color: var(--kern-color-layout-text-muted); }
